@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARCHED 論文報告</title>
+<meta name="claude:search" content="HTML 網頁簡報：ARCHED 以人為本的 AI 輔助教學設計框架論文報告，共 22 頁，附逐頁講稿。用方向鍵換頁，按 N 在投影片下方顯示講稿，按 S 切換成整份講稿閱讀模式。白底深藍字搭配群青色，含流程圖、混淆矩陣熱圖與品質比較表。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: graduate seminar paper report, calm and exact
+   IDEA a projected lecture deck with the speaker's script cards beneath
+   PICTURE each slide's own exhibit: workflow, Bloom ladder, confusion matrix, score table
+   COLOUR paper #FBFBF8, ink #14110F, ultramarine #1D2BD8, red #B4232F for "not tested"
+   TYPE Noto Serif TC headings + Noto Sans TC text
+   LAYOUT 1920x1080 stage scaled to fit; notes panel below on N; script reading view on S */
+:root{--paper:#FBFBF8;--tint:#EEF0FF;--ink:#14110F;--body:#3F4250;--blue:#1D2BD8;--red:#B4232F;--redtint:#FBE9EB;--rule:#D8DAE3;--chrome:#1b1d29}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--chrome);color:var(--ink);font-family:'Noto Sans TC',system-ui,sans-serif;overflow:hidden}
+#app{position:fixed;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto auto}
+#view{position:relative;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0}
+.slide{position:absolute;inset:0;padding:120px 128px 150px;background:var(--paper);display:none;flex-direction:column;font-size:30px;line-height:1.5}
+.slide.on{display:flex}
+.slide.tint{background:var(--tint)}
+.slide.blue{background:var(--blue);color:var(--paper)}
+.slide aside{display:none}
+h1,h2,h3{margin:0}
+h1{font-family:'Noto Serif TC',Georgia,serif;font-size:92px;font-weight:700;line-height:1.15}
+h2{font-family:'Noto Serif TC',Georgia,serif;font-size:60px;font-weight:600;line-height:1.2;margin-bottom:44px}
+h3{font-size:36px;font-weight:700;line-height:1.3;margin-bottom:10px}
+p{margin:0}
+ul{margin:0;padding-left:1.2em}
+.eb{font-size:24px;font-weight:700;color:var(--blue);margin-bottom:14px}
+.mut{color:var(--body)}
+.row{display:flex;gap:40px}
+.col{display:flex;flex-direction:column;gap:24px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:36px 48px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:36px 32px}
+.card{flex:1;border-top:4px solid var(--ink);padding-top:18px}
+.card p{font-size:28px;color:var(--body)}
+.card.b{border-color:var(--blue)}
+.card.r{border-color:var(--red)}
+.box{background:var(--tint);border-radius:16px;padding:30px 36px}
+.box p,.box li{font-size:28px}
+.box.r{background:var(--redtint)}
+.box.g{background:#ECECEF}
+.big{font-family:'Noto Serif TC',Georgia,serif;font-weight:700;line-height:1;color:var(--blue)}
+.tag{display:inline-block;font-size:24px;font-weight:700;padding:4px 18px;border-radius:999px;background:var(--tint);color:var(--blue);white-space:nowrap}
+.tag.r{background:var(--redtint);color:var(--red)}
+.key{font-size:32px;font-weight:700;color:var(--blue);margin-top:auto;padding-top:24px;border-top:2px solid var(--rule)}
+.src{position:absolute;left:128px;bottom:60px;font-size:22px;color:var(--body)}
+.pg{position:absolute;right:128px;bottom:60px;font-size:22px;color:var(--body)}
+table{border-collapse:collapse;width:100%;font-size:27px}
+th,td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{color:var(--body);font-weight:700;border-bottom:2px solid var(--ink)}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.red{color:var(--red)}
+.blu{color:var(--blue)}
+.arrow{align-self:center;flex:none;width:0;height:0;border-top:26px solid transparent;border-bottom:26px solid transparent;border-left:40px solid var(--blue)}
+.ladder{display:flex;gap:6px;margin-bottom:48px}
+.ladder p{flex:1;text-align:center;padding:18px 0;font-weight:700}
+.cm{display:grid;grid-template-columns:100px repeat(6,104px);gap:6px}
+.cm p{font-size:26px;text-align:center;padding:16px 0;border-radius:6px;font-variant-numeric:tabular-nums}
+.cm .h{font-size:23px;color:var(--body);padding:6px 0}
+.cm .rl{font-size:23px;color:var(--body);text-align:right;padding:16px 10px 16px 0}
+.cm .d{box-shadow:inset 0 0 0 3px var(--ink)}
+.cm .x{box-shadow:inset 0 0 0 3px var(--red)}
+.refs p{font-size:22px;line-height:1.4;padding-left:2em;text-indent:-2em;margin-bottom:12px}
+.slide.on .rise{animation:rise .55s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0) * 110ms)}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}}
+@media(prefers-reduced-motion:reduce){.slide.on .rise{animation:none}}
+/* notes panel */
+#notes{display:none;background:#f4f4f1;color:var(--ink);border-top:1px solid #000;max-height:34vh;overflow:auto;padding:14px max(4vw,16px) 18px}
+#app.withnotes #notes{display:block}
+#notes .t{font-size:13px;color:#5b5d66;margin-bottom:6px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#notes .n{font-size:clamp(16px,1.6vw,20px);line-height:1.75;max-width:1100px}
+#notes .n p{margin:0 0 .6em}
+#notes .n b{color:var(--blue)}
+/* bar */
+#bar{display:flex;align-items:center;gap:8px;padding:8px max(2vw,12px);background:var(--chrome);color:#d7d8e2;font-size:14px;flex-wrap:wrap}
+#bar button{font:inherit;color:#fff;background:#2c2f42;border:1px solid #3d4157;border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer}
+#bar button:hover{background:#383c55}
+#bar button:focus-visible{outline:2px solid #8a93ff;outline-offset:2px}
+#bar button[aria-pressed=true]{background:var(--blue);border-color:var(--blue)}
+#bar .sp{flex:1}
+#bar .ct{font-variant-numeric:tabular-nums;min-width:5em;text-align:center}
+#prog{height:3px;background:#2c2f42}
+#prog i{display:block;height:100%;background:#8a93ff;width:0;transition:width .3s}
+/* script view */
+#script{display:none;position:fixed;inset:0;overflow:auto;background:var(--paper);color:var(--ink);z-index:5}
+#script.on{display:block}
+#script .in{max-width:860px;margin:0 auto;padding:40px 20px 80px}
+#script h1{font-size:clamp(28px,4vw,40px);margin-bottom:8px}
+#script .meta{color:var(--body);font-size:15px;margin-bottom:24px}
+#script table{font-size:15px;margin-bottom:32px}
+#script th,#script td{padding:8px 10px}
+#script section{border-top:1px solid var(--rule);padding:22px 0}
+#script h2{font-size:22px;margin:0 0 4px;font-family:'Noto Serif TC',Georgia,serif}
+#script .tm{font-size:14px;color:var(--blue);font-weight:700;margin-bottom:10px}
+#script section p{font-size:17px;line-height:1.85;margin:0 0 .7em}
+#script section b{color:var(--blue)}
+#script .go{font:inherit;font-size:14px;background:none;border:1px solid var(--rule);border-radius:8px;padding:6px 12px;cursor:pointer;color:var(--blue);min-height:36px}
+#script .close{position:sticky;top:0;display:flex;justify-content:flex-end;gap:8px;padding:10px 0;background:var(--paper)}
+#script .close button{font:inherit;font-size:15px;min-height:40px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer}
+#script .qa p{margin-bottom:1em}
+@media print{body{overflow:visible}#app{display:none}#script{display:block;position:static}#script .close,#script .go{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="view"><div id="stage">
+
+<section class="slide tint" data-t="30 秒" style="justify-content:space-between;padding-bottom:120px">
+<div>
+<p class="eb">論文報告｜AAAI 2025 iRAISE Workshop（PMLR 273）</p>
+<h1 class="rise">ARCHED：以人為本、透明<br>且協作的 AI 輔助教學設計框架</h1>
+<p class="mut rise" style="--i:1;font-size:28px;margin-top:32px;max-width:1500px">ARCHED: A Human-Centered Framework for Transparent, Responsible, and Collaborative AI-Assisted Instructional Design</p>
+</div>
+<div class="row" style="justify-content:space-between;align-items:flex-end">
+<p style="font-size:28px">Li et al.（2025）<br><span class="mut">University of Florida・Johns Hopkins・Northeastern</span></p>
+<p style="font-size:30px;text-align:right">報告人：游明澤<br><span class="mut">2026 年 12 月 2 日</span></p>
+</div>
+<aside><p>各位老師、同學大家好，我是游明澤。今天要報告的論文是〈ARCHED：以人為本、透明且協作的 AI 輔助教學設計框架〉，2025 年發表在 AAAI 的 iRAISE 工作坊，作者是 Li 等人，來自佛羅里達大學、約翰霍普金斯和東北大學。</p><p>這篇論文的主張是：<b>AI 不應該一鍵產出整份教材，而是要在每個步驟陪老師一起做決定。</b></p><p>→ 先跟大家說明今天的報告架構。</p></aside>
+</section>
+
+<section class="slide" data-t="30 秒">
+<p class="eb">報告架構</p>
+<h2>今天的五個問題</h2>
+<div class="row">
+<div class="card rise"><h3>為什麼做？</h3><p>研究背景、問題意識、研究問題</p></div>
+<div class="card rise" style="--i:1"><h3>前人做了什麼？</h3><p>文獻脈絡與研究缺口</p></div>
+<div class="card rise" style="--i:2"><h3>怎麼做？</h3><p>理論、架構、變項與評估方法</p></div>
+<div class="card rise" style="--i:3"><h3>發現什麼？</h3><p>數據結果與研究問題回應</p></div>
+<div class="card b rise" style="--i:4"><h3>做得好嗎？</h3><p>優缺點評判與未來研究方向</p></div>
+</div>
+<p class="key">讓 AI 當「教學設計的副駕駛」，老師始終握方向盤。</p>
+<aside><p>今天的報告分成五個問題：為什麼做、前人做了什麼、怎麼做、發現什麼，最後是做得好嗎。前四段是忠實整理論文內容，第五段是我個人的評判與延伸想法，也是今天最想跟大家討論的部分。</p><p>請大家先記住一句話：<b>這篇論文要讓 AI 當教學設計的副駕駛，老師始終握方向盤。</b></p><p>→ 那為什麼需要這樣的框架？我們從背景開始。</p></aside>
+</section>
+
+<section class="slide" data-t="1 分鐘">
+<p class="eb">研究背景</p>
+<h2>LLM 進入教學設計：很快，但不一定教得好</h2>
+<div class="row">
+<div class="box rise" style="flex:1"><h3 class="blu">機會：效率前所未有</h3><ul><li>幾秒產出教案、學習目標、測驗題</li><li>效率高，但需要領域專業把關（Choi et al., 2024）</li><li>GPT-4 能寫出結構完整的教案（Hu et al., 2024）</li></ul></div>
+<div class="box r rise" style="--i:1;flex:1"><h3 class="red">隱憂：表面像樣，內涵不足</h3><ul><li>研究所層級作業表面能力足夠，卻缺乏深層教學理解（Parsons &amp; Curry, 2024）</li><li>難以符合特定情境的教學需求（Hu et al., 2024）</li><li>老師看不懂 AI 為什麼這樣設計</li></ul></div>
+</div>
+<p class="key">作者認為：「自動化優先」的設計，可能犧牲教學嚴謹性與教師主體性。</p>
+<aside><p>大型語言模型進入教學設計後，最明顯的變化是速度。幾秒鐘就能產出教案、學習目標和測驗題。Choi 等人在 2024 年做的 SWOT 分析指出，AI 的效率前所未有，但前提是使用者要有足夠的領域專業。Hu 等人也發現，GPT-4 能寫出結構完整的教案。</p><p>但問題在右邊。Parsons 和 Curry 讓 ChatGPT 挑戰研究所層級的教學設計作業，結果發現它<b>表面能力足夠，卻缺乏深層的教學理解</b>。Hu 等人也指出，AI 很難回應特定情境的教學需求。再加上老師通常看不懂 AI 為什麼這樣設計。</p><p>作者認為問題出在「自動化優先」的設計：一鍵生成雖然快，卻可能犧牲教學嚴謹性和教師主體性。</p><p>→ 作者把這個張力拆成三個具體問題。</p></aside>
+</section>
+
+<section class="slide" data-t="1 分鐘">
+<p class="eb">問題意識</p>
+<h2>作者指出現行 AI 教學設計的三個關鍵問題</h2>
+<div class="row">
+<div class="card rise"><p class="big" style="font-size:72px;color:var(--blue);margin-bottom:14px">①</p><h3>黑箱不透明</h3><p>老師看不到 AI 的推理過程，無法確認內容是否符合教學理論框架。</p><p style="margin-top:14px;font-size:24px">Sridhar et al.（2023）</p></div>
+<div class="card rise" style="--i:1"><p class="big" style="font-size:72px;color:var(--blue);margin-bottom:14px">②</p><h3>邊緣化教師專業</h3><p>追求「全自動」，把教師從設計者變成審稿者，可能降低設計品質。</p><p style="margin-top:14px;font-size:24px">Lan &amp; Chen（2024）</p></div>
+<div class="card rise" style="--i:2"><p class="big" style="font-size:72px;color:var(--blue);margin-bottom:14px">③</p><h3>評量單一化</h3><p>AI 生成的評量偏向傳統題型，限制多元、創新的學習經驗。</p><p style="margin-top:14px;font-size:24px">Cheng et al.（2024）</p></div>
+</div>
+<p class="key">問題意識：AI 能不能增強、而不是取代教師的教學設計專業？</p>
+<aside><p>第一，<b>黑箱不透明</b>。老師看不到 AI 的推理過程，就無法確認內容是否符合教學理論，這是 Sridhar 等人提出的。</p><p>第二，<b>邊緣化教師專業</b>。工具追求全自動，老師就從設計者變成只能事後改稿的審稿者，Lan 和 Chen 認為這可能降低設計品質。</p><p>第三，<b>評量單一化</b>。Cheng 等人發現 AI 生成的評量偏向選擇題這類傳統題型，限制了多元的學習經驗。</p><p>歸納起來，作者想問的是：AI 能不能<b>增強</b>、而不是<b>取代</b>教師的教學設計專業？</p><p>→ 根據這三個問題，作者提出三個研究問題。</p></aside>
+</section>
+
+<section class="slide" data-t="1 分鐘">
+<p class="eb">研究問題</p>
+<h2>三個研究問題，分別對應前述三個問題</h2>
+<div class="col">
+<div class="box row rise" style="align-items:center"><p class="big" style="font-size:56px;width:150px">RQ1</p><p style="flex:1;font-size:32px"><b>透明：</b>AI 輔助教學設計系統如何在支援高效產出的同時，保持決策過程透明？</p><span class="tag">黑箱</span></div>
+<div class="box row rise" style="--i:1;align-items:center"><p class="big" style="font-size:56px;width:150px">RQ2</p><p style="flex:1;font-size:32px"><b>人的專業：</b>什麼機制能讓教師專業有意義地融入 AI 生成學習目標的過程？</p><span class="tag">邊緣化</span></div>
+<div class="box r row rise" style="--i:2;align-items:center"><p class="big" style="font-size:56px;width:150px;color:var(--red)">RQ3</p><p style="flex:1;font-size:32px"><b>評量多元：</b>AI 工具如何在對齊學習目標的前提下，促進評量設計的多樣性？</p><span class="tag r">評量單一</span></div>
+</div>
+<p class="key red">先記住 RQ3：等一下會看到，這篇論文其實沒有真正檢驗它。</p>
+<aside><p>RQ1 談透明：系統怎麼在高效產出的同時保持決策透明。RQ2 談人的專業：什麼機制能讓教師專業有意義地融入 AI 生成學習目標的過程。RQ3 談評量多元：AI 怎麼在對齊學習目標的前提下，讓評量設計更多樣。</p><p>三個研究問題分別對應前面的黑箱、邊緣化和評量單一。</p><p><b>請大家特別記住 RQ3</b>，等一下會看到，這篇論文其實沒有真正檢驗它，這是我評判的重點之一。</p><p>→ 在看作者怎麼做之前，先看前人做了什麼。</p></aside>
+</section>
+
+<section class="slide" data-t="1 分鐘">
+<p class="eb">文獻回顧</p>
+<h2>四條研究脈絡與各自留下的缺口</h2>
+<table style="font-size:26px">
+<tr><th style="width:22%">研究脈絡</th><th style="width:50%">主要發現（代表文獻）</th><th>留下的缺口</th></tr>
+<tr><td>AI 輔助教學設計的演進</td><td>從自動化走向教學導向；GAIDE、DBTL 提升效率（Chan et al., 2024；Dickey &amp; Bejarano, 2024）</td><td>效率提升，教學嚴謹性仍不足</td></tr>
+<tr><td>學習目標與評量生成</td><td>難維持一致的 Bloom 層次；題型偏傳統（Cheng et al., 2024；Sridhar et al., 2023）</td><td>認知層次對齊、評量多元</td></tr>
+<tr><td>人機協作模式</td><td>納入人類專業優於全自動（Almasre, 2024）；共同設計機器人（Krushinskaia et al., 2024）</td><td>人與 AI 如何分工，缺具體框架</td></tr>
+<tr><td>透明與問責</td><td>教師難以理解、驗證 AI 決策（Park et al., 2024）；不透明降低教師投入（Hatmanto et al., 2024）</td><td>缺可追溯的推理與問責機制</td></tr>
+</table>
+<aside><p>作者把相關研究整理成四條脈絡，最右欄是每條脈絡留下的缺口。</p><p>第一條是 <b>AI 輔助教學設計的演進</b>。研究從單純自動化慢慢走向有教學考量的設計，像 GAIDE 和設計–建構–測試–學習的方法都提升了效率，但教學嚴謹性還是不夠。</p><p>第二條是<b>學習目標與評量生成</b>。Sridhar 等人發現 AI 很難維持一致的 Bloom 層次；Cheng 等人發現 AI 出的題目偏傳統。</p><p>第三條是<b>人機協作模式</b>。Almasre 的研究顯示加入人類專業的效果優於全自動，但人跟 AI 怎麼分工，還沒有具體框架。</p><p>第四條是<b>透明與問責</b>。Park 等人的系統性回顧指出教師很難理解、驗證 AI 的決策；Hatmanto 等人發現不透明會降低教師的投入。</p><p>→ 這四個缺口，讓作者找到自己的定位。</p></aside>
+</section>
+
+<section class="slide" data-t="1 分鐘">
+<p class="eb">研究缺口與定位</p>
+<h2>從「自動化」轉向「協作」</h2>
+<div class="row" style="align-items:stretch">
+<div class="box g rise" style="flex:1"><h3>現行工具：一鍵生成</h3><ul class="mut"><li>AI 一次產出全部教材</li><li>推理過程不可見</li><li>教師只能事後修改</li><li>依賴模型自評</li></ul></div>
+<div class="arrow"></div>
+<div class="box rise" style="--i:1;flex:1"><h3 class="blu">ARCHED：分階段、人在迴圈中</h3><ul><li>拆成多個設計階段</li><li>每一步附上教學理由</li><li>教師是主要決策者</li><li>生成與評估由不同 AI 元件負責</li></ul></div>
+</div>
+<p class="key">貢獻：一個有理論基礎（Bloom 分類）、可操作（公開網頁工具）的人機協作框架。</p>
+<aside><p>左邊是現行工具的典型做法：一鍵生成完整教材、推理過程看不到、老師只能事後修改，而且常常是模型自己評自己。</p><p>右邊是 ARCHED 的做法：把設計拆成幾個階段，每一步都附上教學理由，老師是主要決策者，而且<b>生成和評估交給不同的 AI 元件</b>。</p><p>所以這篇的貢獻，是把「以人為本」的理念做成一個有理論基礎、實際可用的工具。</p><p>→ 接下來看作者具體怎麼做。</p></aside>
+</section>
+
+<section class="slide" data-t="1 分鐘">
+<p class="eb">研究方法｜理論基礎</p>
+<h2>以 Bloom 認知分類為骨架，三項設計原則</h2>
+<div class="ladder">
+<p class="rise" style="background:#E0E2F7">記憶</p><p class="rise" style="--i:1;background:#B6BBF1">理解</p><p class="rise" style="--i:2;background:#8C93EA">應用</p><p class="rise" style="--i:3;background:#5F68E1;color:#fff">分析</p><p class="rise" style="--i:4;background:#3A45DC;color:#fff">評鑑</p><p class="rise" style="--i:5;background:#1D2BD8;color:#fff">創造</p>
+</div>
+<div class="row">
+<div class="card b"><h3>人的主體性</h3><p>AI 是協作工具，不自行產出完整教材。</p></div>
+<div class="card b"><h3>推理透明</h3><p>每個建議都附上教學理由，讓教師做知情決策。</p></div>
+<div class="card b"><h3>促進多元</h3><p>學習目標與評量策略不走標準化路線。</p></div>
+</div>
+<p class="key">前提假設：好的教學設計需要教學專業＋創造力，AI 或人類單獨都做不到。</p>
+<aside><p>這篇屬於<b>設計本位研究</b>：先提出框架、做出原型，再做評估。</p><p>框架的理論骨架是修訂版 Bloom 認知分類，從記憶、理解、應用、分析、評鑑到創造，一共六個層次。它在這裡有雙重角色：AI 生成學習目標時用它，評估目標時也用它，等於是<b>人和 AI 的共同語言</b>。</p><p>下面是三個設計原則：人的主體性、推理透明、促進多元，剛好對應三個研究問題。作者的前提假設是：好的教學設計需要教學專業加上創造力，AI 或人類單獨都做不到。</p><p>→ 這三個原則怎麼落實？看系統架構。</p></aside>
+</section>
+
+<section class="slide" data-t="1 分鐘">
+<p class="eb">研究方法｜系統架構</p>
+<h2>三階段工作流程，生成與評估分開</h2>
+<div class="row" style="gap:18px;align-items:stretch">
+<div class="box rise" style="flex:1"><p class="eb">階段一・初始生成</p><h3>LOGS 生成目標</h3><p>教師輸入年級、學科、目標 Bloom 層次，AI 生成多個候選學習目標。</p></div>
+<div class="arrow"></div>
+<div class="box rise" style="--i:1;flex:1"><p class="eb">階段二・協作修正</p><h3>OAE 評估目標</h3><p>另一個 AI 元件依教學標準分析、產生報告；教師決定保留、修改或重生。</p></div>
+<div class="arrow"></div>
+<div class="box r rise" style="--i:2;flex:1"><p class="eb red">階段三・評量設計</p><h3>依定稿目標設計評量</h3><p>框架有規劃，但本篇實證只做到前兩階段。</p></div>
+</div>
+<p class="rise" style="--i:3;margin-top:26px;border:3px solid var(--blue);border-radius:16px;padding:16px;text-align:center;font-size:32px;font-weight:700;color:var(--blue)">教師是每一階段的最終決策者</p>
+<p class="src">LOGS = Learning Objective Generation System；OAE = Objective Analysis Engine。整理自 Li et al.（2025），Figure 1</p>
+<aside><p>框架分三個階段。</p><p>第一階段是<b>初始生成</b>：老師在 LOGS，也就是學習目標生成系統裡，輸入年級、學科和想要的 Bloom 層次，AI 產出幾個候選目標。</p><p>第二階段是<b>協作修正</b>：由另一個元件 OAE，也就是目標分析引擎，依教學標準評估這些目標並產生報告，老師再決定保留、修改或重新生成。</p><p>第三階段是<b>評量設計</b>，依定稿的目標設計評量。但請注意，這篇論文的實證只做到前兩個階段，所以我用紅色標起來。</p><p>這個架構的關鍵創新是<b>生成和評估分開</b>，就像作者和審稿人分開，避免自己改自己的考卷。而且每個階段，老師都是最後做決定的人。</p><p>→ 這個框架實際做成了一個工具。</p></aside>
+</section>
+
+<section class="slide" data-t="1 分鐘">
+<p class="eb">研究方法｜技術實作</p>
+<h2>開放使用的網頁工具</h2>
+<div class="row">
+<div class="card rise"><h3>模型</h3><p>GPT-4o 系列 API，主要用 gpt-4o-mini-2024-07-18。作者稱初測與 GPT-4o 品質「大致相當」，但未提供比較數據。</p></div>
+<div class="card rise" style="--i:1"><h3>技術</h3><p>LOGS 用納入 Bloom 分類的結構化提示詞；OAE 用逐步推理的思維鏈（Chain-of-Thought）。</p></div>
+<div class="card rise" style="--i:2"><h3>介面</h3><p>三欄式：左側設定參數、中間預覽、右側挑選儲存；可匯入既有目標做分析。</p></div>
+</div>
+<div class="box" style="margin-top:48px;display:flex;justify-content:space-between;align-items:center;gap:24px">
+<p style="font-size:30px">公開預覽版：<b>logen.viablelab.org</b></p><p class="mut">低成本模型 → 資源有限的學校也用得起</p>
+</div>
+<p class="src">資料來源：Li et al.（2025），Section 3.3</p>
+<aside><p>作者做了一個公開的網頁工具，底層是 OpenAI 的 GPT-4o 系列，主要用 GPT-4o-mini。作者說初步測試時，它和 GPT-4o 的品質大致相當，但便宜很多，資源有限的學校也用得起。不過要提醒大家，這個「大致相當」論文沒有提供比較數據。</p><p>技術上，LOGS 用納入 Bloom 分類的結構化提示詞，OAE 用逐步推理的思維鏈。介面是三欄式：左邊設定參數、中間預覽、右邊存放老師挑選的目標，也可以匯入既有的目標來分析。</p><p>→ 工具做出來了，作者怎麼評估它？</p></aside>
+</section>
+
+<section class="slide" data-t="1 分鐘">
+<p class="eb">研究方法｜評估設計與變項</p>
+<h2>兩項技術評估＋一項先導回饋</h2>
+<table style="font-size:26px">
+<tr><th style="width:16%">評估</th><th style="width:32%">樣本</th><th style="width:30%">變項／指標</th><th>分析方法</th></tr>
+<tr><td>A. 分類能力</td><td>120 個資工課程學習目標，<b class="red">1 位專家</b>判定</td><td>OAE 判定的 Bloom 層次 vs. 專家判定</td><td>加權 Cohen's κ、混淆矩陣</td></tr>
+<tr><td>B. 生成品質</td><td>AI 30 個 vs. 人類 30 個（資工、數學、物理），<b class="red">1 位專家</b>盲評</td><td>結構完整、分類對齊、可測量、清晰度、技術正確（1–5 分）</td><td>Mann-Whitney <i>U</i>，Bonferroni 校正</td></tr>
+<tr><td>C. 使用回饋</td><td><b class="red">2 位</b>教育專家</td><td>可用性、教師控制感、透明度</td><td>質性觀察（引述）</td></tr>
+</table>
+<div class="row" style="margin-top:auto;gap:20px"><span class="tag">研究取向：設計本位研究（框架＋原型＋評估）</span><span class="tag">評估 B 自變項：撰寫者（ARCHED／人類）</span></div>
+<aside><p>評估分三塊。</p><p>A 是<b>分類能力</b>：拿 120 個資工課程的學習目標，由一位專家判定 Bloom 層次，再看 OAE 的判定跟專家一不一致，用加權 Cohen's Kappa 和混淆矩陣分析。</p><p>B 是<b>生成品質</b>：AI 生成 30 個、人類撰寫 30 個學習目標，橫跨資工、數學、物理，由一位專家盲評，五個指標各打 1 到 5 分，再用 Mann-Whitney U 檢定比較，並做 Bonferroni 校正。這裡的自變項是「撰寫者是 AI 還是人類」，依變項是五項品質分數。</p><p>C 是<b>使用回饋</b>：兩位教育專家試用後的質性意見。</p><p>請大家留意表格裡紅字的「1 位專家」和「2 位專家」，評判時會回來談。</p><p>→ 接下來看結果。</p></aside>
+</section>
+
+<section class="slide" data-t="1 分鐘">
+<p class="eb">研究結果｜分類一致性</p>
+<h2>AI 判定 Bloom 層次，與專家高度一致</h2>
+<div class="row" style="gap:96px;align-items:flex-start">
+<div class="rise" style="width:560px"><p class="big" style="font-size:180px">0.834</p><p style="font-size:32px;margin-top:16px">加權 Cohen's κ<sub>w</sub>，95% CI [.771, .891]</p><p class="mut" style="font-size:26px;margin-top:16px">McHugh（2012）：.80–.90 為「強」一致<br>Landis &amp; Koch（1977）：&gt; .80 為「幾乎完全」一致</p></div>
+<div class="rise" style="--i:1;flex:1"><h3>加權方式：依層次距離給分（線性）</h3>
+<table style="font-size:28px;margin-top:12px"><tr><th>差距</th><th class="num">0 層</th><th class="num">1 層</th><th class="num">2 層</th><th class="num">3 層</th><th class="num">4 層</th><th class="num">5 層</th></tr><tr><td>權重</td><td class="num">1.0</td><td class="num red"><b>0.8</b></td><td class="num">0.6</td><td class="num">0.4</td><td class="num">0.2</td><td class="num">0.0</td></tr></table>
+<p class="mut" style="font-size:28px;margin-top:24px">例：把「創造」判成「評鑑」只扣一點；判成「記憶」扣最多。</p>
+<p class="red" style="font-size:28px;margin-top:16px">記住「差一層仍得 0.8」，評判時會回來談。</p></div>
+</div>
+<p class="src">資料來源：Li et al.（2025），Section 4.1</p>
+<aside><p>第一個結果：OAE 判定 Bloom 層次，和專家判定的加權 Kappa 是 <b>0.834</b>，95% 信賴區間 0.771 到 0.891。依 McHugh 2012 年的標準屬於「強」一致，依 Landis 和 Koch 1977 年的標準則是「幾乎完全」一致。</p><p>這裡解釋一下加權 Kappa。一般 Kappa 只看對或錯；加權 Kappa 會看差了幾層。這篇用線性加權：完全對得 1 分，差一層得 0.8，差兩層得 0.6，一路到差五層得 0。例如把「創造」判成「評鑑」只扣一點，判成「記憶」就扣最多。因為 Bloom 層次有順序，這個設計是合理的。</p><p>但請大家先記住：<b>差一層仍然能拿 0.8 分</b>，評判時會回來談。</p><p>→ 那 AI 到底錯在哪裡？看混淆矩陣。</p></aside>
+</section>
+
+<section class="slide" data-t="1 分 30 秒">
+<p class="eb">研究結果｜混淆矩陣</p>
+<h2>兩端最準，中間層次容易混淆</h2>
+<div class="row" style="gap:72px;align-items:flex-start">
+<div>
+<div class="cm" id="cm"></div>
+<p class="mut" style="font-size:22px;margin-top:12px">列＝專家判定，欄＝AI 判定，每列加總 100%；黑框＝判對，紅框＝最弱</p>
+</div>
+<div class="col" style="flex:1;gap:26px">
+<div class="rise"><h3 class="blu">強項</h3><p style="font-size:28px">創造 100%、記憶 95%、分析與評鑑各 80%</p></div>
+<div class="rise" style="--i:1"><h3 class="red">弱項</h3><p style="font-size:28px">理解只有 45%，一半被判成記憶；應用 50%，30% 被判成分析</p></div>
+<div class="rise" style="--i:2"><h3>不只相鄰混淆</h3><p style="font-size:28px">評鑑 20% 被判成應用（差兩層）、應用 10% 被判成創造（差三層）</p></div>
+<div class="box rise" style="--i:3"><p><b>我的推算：</b>對角線平均約 <b class="blu">75%</b>，比 0.834 給人的印象保守</p></div>
+</div>
+</div>
+<p class="src">資料來源：Li et al.（2025），Figure 4；推算值為報告人計算（比例皆為 0.05 的倍數，推測每層約 20 題）</p>
+<aside><p>這張表的每一列是專家判定，每一欄是 AI 判定，框起來的對角線就是判對的比例，顏色越深越準。</p><p>先看強項：創造 100%、記憶 95%，分析和評鑑各 80%，<b>兩端最準</b>。</p><p>再看弱項：「理解」只有 <b>45%</b> 判對，有一半被 AI 判成「記憶」；「應用」也只有 50%，有 30% 被判成「分析」。作者解釋，中間層次本來就重疊，連人類專家都會混淆。</p><p>但我仔細看矩陣，發現錯誤<b>不只出現在相鄰層次</b>：「評鑑」有 20% 被判成「應用」，差了兩層；「應用」有 10% 被判成「創造」，差了三層。這和作者「主要是相鄰混淆」的說法不太一致。</p><p>我也用對角線算了一下，六個層次完全判對的平均大約是 <b>75%</b>，比 0.834 這個數字給人的印象保守。另外，矩陣的比例都是 0.05 的倍數，我推測每層大約 20 題，不過論文沒有明寫。</p><p>→ 分類講完，看生成品質。</p></aside>
+</section>
+
+<section class="slide" data-t="1 分鐘">
+<p class="eb">研究結果｜生成品質</p>
+<h2>作者結論：AI 生成的學習目標與人類撰寫品質相當</h2>
+<div class="row" style="gap:64px;align-items:flex-start">
+<div style="flex:1.4"><table style="font-size:28px">
+<tr><th style="width:40%">評分指標（1–5 分）</th><th class="num">ARCHED</th><th class="num">人類</th><th class="num">差距</th></tr>
+<tr><td>結構完整（ABCD／SMART）</td><td class="num">4.1 ± 0.4</td><td class="num">4.2 ± 0.4</td><td class="num red">−0.1</td></tr>
+<tr><td>分類對齊</td><td class="num">4.0 ± 0.5</td><td class="num">4.1 ± 0.4</td><td class="num red">−0.1</td></tr>
+<tr><td>可測量性</td><td class="num">3.9 ± 0.5</td><td class="num">4.0 ± 0.5</td><td class="num red">−0.1</td></tr>
+<tr><td>內容清晰</td><td class="num">4.0 ± 0.4</td><td class="num">4.1 ± 0.4</td><td class="num red">−0.1</td></tr>
+<tr><td>技術正確</td><td class="num">3.8 ± 0.6</td><td class="num">4.0 ± 0.5</td><td class="num red"><b>−0.2</b></td></tr>
+</table></div>
+<div class="col" style="flex:1">
+<div class="box rise"><h3>統計檢定</h3><p>Mann-Whitney <i>U</i>，Bonferroni 校正後五項皆 <i>p</i> &gt; .05</p></div>
+<div class="box r rise" style="--i:1"><h3 class="red">值得注意</h3><p>五項 AI 全部略低，技術正確差距最大（−0.2）</p></div>
+</div>
+</div>
+<p class="src">資料來源：Li et al.（2025），Table 1；差距欄為報告人計算</p>
+<aside><p>30 個 AI 生成、30 個人類撰寫的學習目標，由專家盲評五個指標。AI 的分數在 3.8 到 4.1 之間，人類在 4.0 到 4.2 之間。Mann-Whitney U 檢定經過 Bonferroni 校正後，五項都沒有顯著差異，作者據此主張 AI 的品質和有經驗的老師相當。</p><p>不過請大家注意兩件事：第一，<b>五項 AI 全部都略低</b>；第二，<b>技術正確性差距最大</b>，差了 0.2 分。對學習目標來說，技術正確是最不能出錯的一項。</p><p>→ 除了數字，作者也收集了專家的使用回饋。</p></aside>
+</section>
+
+<section class="slide" data-t="45 秒">
+<p class="eb">研究結果｜先導使用回饋（n = 2）</p>
+<h2>兩位專家肯定的重點：保有控制權、看得懂分析</h2>
+<div class="g2">
+<div class="card b rise"><h3>迭代調整</h3><p>「能依需求調整年級與認知層次、重新生成，直到符合課程要求，非常實用。」</p></div>
+<div class="card b rise" style="--i:1"><h3>選擇性採用</h3><p>「可以自由挑選符合學生需求的目標，而不是全盤接受，保有教學主導權。」</p></div>
+<div class="card b rise" style="--i:2"><h3>品質分析透明</h3><p>「分布視覺化和可下載報告，讓我容易發現認知層次的缺口。」</p></div>
+<div class="card rise" style="--i:3"><h3>建議改進</h3><p>「匯入既有目標很方便，但若能整合學習管理系統（LMS）會更有價值。」</p></div>
+</div>
+<p class="src">引述為報告人中譯，原文見 Li et al.（2025），Section 4.2</p>
+<aside><p>兩位教育專家試用後，肯定的點都跟「控制權」有關：可以反覆調整年級和認知層次重新生成、可以只挑自己要的目標而不是全盤接受、品質分析報告讓他們容易看出認知層次的缺口。改進建議是希望能和學習管理系統整合，例如 Moodle 這類平台。</p><p>要提醒的是，這只有<b>兩位專家</b>，屬於初步的質性觀察。</p><p>→ 最後把結果對回三個研究問題。</p></aside>
+</section>
+
+<section class="slide" data-t="45 秒">
+<p class="eb">小結</p>
+<h2>RQ1、RQ2 有證據，RQ3 尚未檢驗</h2>
+<table style="font-size:26px">
+<tr><th style="width:16%">RQ</th><th style="width:34%">作者提出的證據</th><th style="width:15%">回答程度</th><th>報告人觀點</th></tr>
+<tr><td>RQ1 透明</td><td>生成與評估分離；OAE 與專家 κ<sub>w</sub> = 0.834</td><td><span class="tag">部分回答</span></td><td>證明「分析準確」，未直接測「教師覺得透明」</td></tr>
+<tr><td>RQ2 人的專業</td><td>分階段互動點；品質與人類相當；專家肯定控制權</td><td><span class="tag">部分回答</span></td><td>只有 2 位專家，缺教師實際使用研究</td></tr>
+<tr><td>RQ3 評量多元</td><td>以「學習目標對齊良好」間接推論</td><td><span class="tag r">未檢驗</span></td><td>評量生成階段沒有被評估，作者在討論中也承認</td></tr>
+</table>
+<p class="key">定位：這篇比較像是「框架提案＋初步驗證」，而不是完整的效果研究。</p>
+<aside><p>RQ1 透明：作者用生成與評估分離的架構，加上 0.834 的一致性來回答。但這證明的是「AI 分析得準」，<b>並沒有直接測量老師是否覺得透明</b>，所以是部分回答。</p><p>RQ2 人的專業：有品質比較和專家回饋，但只有兩位專家，缺少老師實際使用的研究，也是部分回答。</p><p>RQ3 評量多元：作者只從「學習目標對齊良好」間接推論，評量階段完全沒有被評估，作者自己在討論中也承認。所以 <b>RQ3 是未檢驗</b>。</p><p>因此我把這篇定位成「框架提案加上初步驗證」，而不是完整的效果研究。</p><p>→ 接下來是我的評判。</p></aside>
+</section>
+
+<section class="slide" data-t="45 秒">
+<p class="eb">論文評判｜優點</p>
+<h2>這篇論文做得好的地方</h2>
+<div class="g2">
+<div class="card b rise"><h3>立場清楚、切中時代議題</h3><p>在「AI 取代教師」的焦慮中，明確主張以人為本，並落實成可操作的工作流程。</p></div>
+<div class="card b rise" style="--i:1"><h3>有理論基礎</h3><p>以 Bloom 分類作為人與 AI 的共同語言，讓 AI 的建議可以被檢核。</p></div>
+<div class="card b rise" style="--i:2"><h3>架構設計巧妙</h3><p>「生成」與「評估」交由不同元件，類似作者與審稿人分離，提升可問責性。</p></div>
+<div class="card b rise" style="--i:3"><h3>重視可近性</h3><p>選用低成本模型、公開網頁工具，考量資源有限的學校，具推廣價值。</p></div>
+</div>
+<aside><p>先講優點，我整理成四點。</p><p>第一，<b>立場清楚、切中時代議題</b>。在大家擔心 AI 取代老師的時候，它明確主張以人為本，而且落實成可以操作的工作流程。</p><p>第二，<b>有理論基礎</b>。用 Bloom 分類當人和 AI 的共同語言，AI 的建議才能被檢核。</p><p>第三，<b>架構設計巧妙</b>。生成和評估分開，像作者和審稿人分離，提升可問責性。</p><p>第四，<b>重視可近性</b>。選用低成本的模型、做成公開工具，考慮到資源有限的學校。</p><p>→ 但這篇也有不少限制。</p></aside>
+</section>
+
+<section class="slide" data-t="2 分 15 秒">
+<p class="eb">論文評判｜限制與疑問</p>
+<h2>現有證據尚不足以支持「與教師相當」的結論</h2>
+<div class="g4">
+<div class="card r"><h3 style="font-size:30px">① 指標偏寬鬆</h3><p style="font-size:25px">差一層仍給 0.8 分，κ 容易偏高；理解只有 45% 判對。</p></div>
+<div class="card r"><h3 style="font-size:30px">② 沒差異≠一樣好</h3><p style="font-size:25px">每組 30 個、1 位評分者；應做等效性檢定，如 TOST（Lakens, 2017）。</p></div>
+<div class="card r"><h3 style="font-size:30px">③ 單一專家當答案</h3><p style="font-size:25px">分類與評分都依賴一位專家，沒有評分者間信度。</p></div>
+<div class="card r"><h3 style="font-size:30px">④ 人類對照組不明</h3><p style="font-size:25px">30 個人類撰寫的目標由誰寫、從哪來，論文沒有交代。</p></div>
+<div class="card r"><h3 style="font-size:30px">⑤ 分離的獨立性有限</h3><p style="font-size:25px">LOGS 與 OAE 都用 GPT-4o 系列；LLM 評估者可能偏好同源輸出（Panickssery et al., 2024）。</p></div>
+<div class="card r"><h3 style="font-size:30px">⑥ 宣稱前後不一</h3><p style="font-size:25px">引言稱有評量多元化的「具體證據」，討論卻承認 RQ3 未評估。</p></div>
+<div class="card r"><h3 style="font-size:30px">⑦ 樣本與領域窄</h3><p style="font-size:25px">分類只測資工；先導回饋僅 2 位專家。</p></div>
+<div class="card r"><h3 style="font-size:30px">⑧ 缺少最終成效</h3><p style="font-size:25px">沒有測教師負擔、備課時間或學生學習成果。</p></div>
+</div>
+<aside><p>限制我整理成八點，這也是我今天最想討論的部分。</p><p>第一，<b>指標偏寬鬆</b>。前面提過，差一層還能拿 0.8 分，所以 0.834 看起來很高，但「理解」其實只有 45% 判對。</p><p>第二，<b>「沒差異」不等於「一樣好」</b>。每組只有 30 個、只有一位評分者，樣本小、檢定力低，本來就容易不顯著。要主張兩者相當，比較嚴謹的做法是等效性檢定，例如 Lakens 提出的 TOST。</p><p>第三，<b>單一專家當標準答案</b>。分類和評分都只靠一位專家，沒有評分者間信度。</p><p>第四，<b>人類對照組來源不明</b>。那 30 個人類寫的學習目標是誰寫的、從哪裡來，論文沒有交代，所以「和有經驗的老師相當」缺乏依據。</p><p>第五，<b>分離的獨立性有限</b>。生成的 LOGS 和評估的 OAE 都建在 GPT-4o 系列上。Panickssery 等人 2024 年的研究發現，LLM 當評估者時會偏好自己產出的內容，所以工具裡「生成與評估分離」的效果可能打折扣。要說明的是，這一點針對的是工具設計；論文的品質評分是由人類專家打的，不受影響。</p><p>第六，<b>貢獻宣稱前後不一</b>。引言說這篇提供了評量多元化的「具體證據」，但討論又承認只評估了學習目標。</p><p>第七，<b>樣本與領域窄</b>。分類只測資工，回饋只有兩人。</p><p>第八，<b>缺少最終成效</b>。沒有測量老師的負擔、備課時間，也沒有學生的學習成果。</p><p>不過，這是一篇 11 頁的工作坊論文，定位就是框架提案，有這些限制可以理解。</p><p>→ 這些限制，正好指出了未來可以做的研究。</p></aside>
+</section>
+
+<section class="slide" data-t="1 分鐘">
+<p class="eb">未來研究方向</p>
+<h2>未來研究：從工具可行性走向實際成效</h2>
+<div class="g3">
+<div class="card rise"><h3>更嚴謹的驗證</h3><p>多位評分者＋信度；等效性檢定；擴大樣本與學科；換用不同模型當評估者。</p></div>
+<div class="card rise" style="--i:1"><h3>教師使用研究</h3><p>準實驗比較「一鍵生成 vs. ARCHED」對備課時間、教師主體感與信任的影響。</p></div>
+<div class="card rise" style="--i:2"><h3>學生學習成效</h3><p>用 ARCHED 設計的課程，學生的高層次思考表現是否較好？</p></div>
+<div class="card b rise" style="--i:3"><h3>中文與 108 課綱</h3><p>將 Bloom 換成學習表現、學習內容與核心素養，檢驗中文教案的對齊能力。</p></div>
+<div class="card b rise" style="--i:4"><h3>補上 RQ3</h3><p>評估 AI 生成評量的類型多樣性與目標對齊，如實作、檔案評量。</p></div>
+<div class="card b rise" style="--i:5"><h3>職前教師的鷹架</h3><p>師培生用它學寫學習目標，是真的學會，還是變得依賴？</p></div>
+</div>
+<p class="src">黑框：補強原研究　藍框：對我們較有啟發的延伸題目</p>
+<aside><p>我提出六個延伸題目。黑框的三個是補強原研究：</p><p>一、<b>更嚴謹的驗證</b>：多位評分者加信度、等效性檢定、擴大樣本與學科，並且換一個不同的模型來當評估者。二、<b>教師使用研究</b>：用準實驗比較「一鍵生成」和 ARCHED，對備課時間、教師主體感和信任的影響。三、<b>學生學習成效</b>：用 ARCHED 設計的課程，學生的高層次思考表現是否比較好。</p><p>藍框的三個是我覺得對我們比較有啟發的：一、<b>中文與 108 課綱</b>：把 Bloom 換成學習表現、學習內容和核心素養，看 AI 在中文教案上能不能對齊。二、<b>補上 RQ3</b>：評估 AI 生成評量的類型多樣性，例如實作評量、檔案評量。三、<b>職前教師的鷹架</b>：師培生用這個工具學寫學習目標，是真的學會了，還是變得依賴？</p><p>→ 最後做個總結。</p></aside>
+</section>
+
+<section class="slide blue" data-t="1 分鐘" style="justify-content:center;padding-bottom:120px">
+<p class="eb" style="color:#C9CDFA">結語</p>
+<h1 class="rise" style="font-size:78px">AI 能寫出「像樣」的學習目標，<br>但好的教學設計仍需要老師做決定。</h1>
+<div class="row rise" style="--i:1;margin-top:72px;gap:48px">
+<div style="flex:1;border-top:3px solid #fff;padding-top:16px"><p style="font-size:32px;font-weight:700">貢獻</p><p style="font-size:28px;color:#DDE0FC">以人為本的協作框架</p></div>
+<div style="flex:1;border-top:3px solid #fff;padding-top:16px"><p style="font-size:32px;font-weight:700">限制</p><p style="font-size:28px;color:#DDE0FC">證據仍屬初步</p></div>
+<div style="flex:1;border-top:3px solid #fff;padding-top:16px"><p style="font-size:32px;font-weight:700">啟發</p><p style="font-size:28px;color:#DDE0FC">在地化與教師研究</p></div>
+</div>
+<p class="rise" style="--i:2;margin-top:64px;font-size:40px;font-family:'Noto Serif TC',Georgia,serif">如果是你，願意讓 AI 決定到哪一步？</p>
+<aside><p>最後用一句話總結：<b>AI 已經能寫出像樣的學習目標，但好的教學設計，還是需要老師來做決定。</b></p><p>這篇論文把「以人為本」做成具體可用的協作框架，但證據還很初步；對我們來說，可以往在地化和教師端的研究延伸。</p><p>最後留一個問題給大家思考：<b>如果是你，你願意讓 AI 決定到哪一步？</b></p><p>我的報告到這裡，謝謝大家，歡迎提問與指教。</p></aside>
+</section>
+
+<section class="slide refs" data-t="不講">
+<h2 style="font-size:44px;margin-bottom:26px">參考文獻（1/2）</h2>
+<p>Almasre, M. (2024). Development and evaluation of a custom GPT for the assessment of students’ designs in a typography course. <i>Education Sciences, 14</i>(2), 148. https://doi.org/10.3390/educsci14020148</p>
+<p>Anderson, L. W., &amp; Krathwohl, D. R. (Eds.). (2001). <i>A taxonomy for learning, teaching, and assessing: A revision of Bloom’s taxonomy of educational objectives</i>. Longman.</p>
+<p>Chan, K. C., Lokuge, S., Fahmideh, M., &amp; Lane, M. S. (2024). <i>AI-assisted educational design: Academic-GPT collaboration for assessment creation</i> [Preprint].</p>
+<p>Cheng, Z., Xu, J., &amp; Jin, H. (2024). TreeQuestion: Assessing conceptual learning outcomes with LLM-generated multiple-choice questions. <i>Proceedings of the ACM on Human-Computer Interaction, 8</i>(CSCW2), Article 431. https://doi.org/10.1145/3686970</p>
+<p>Choi, G. W., Kim, S. H., Lee, D., &amp; Moon, J. (2024). Utilizing generative AI for instructional design: Exploring strengths, weaknesses, opportunities, and threats. <i>TechTrends, 68</i>(4), 832–844. https://doi.org/10.1007/s11528-024-00967-w</p>
+<p>Dickey, E., &amp; Bejarano, A. (2024). <i>GAIDE: A framework for using generative AI to assist in course content development</i> [Preprint].</p>
+<p>Hatmanto, E. D., Pasandalan, S. N. B., Rahmawati, F., &amp; Sorohiti, M. (2024). Empowering creative education: Applying ChatGPT for enhancing student engagement in senior teacher-driven instructional design in the Philippines. <i>E3S Web of Conferences, 570</i>, 03007. https://doi.org/10.1051/e3sconf/202457003007</p>
+<p>Hu, B., Zheng, L., Zhu, J., Ding, L., Wang, Y., &amp; Gu, X. (2024). Teaching plan generation and evaluation with GPT-4: Unleashing the potential of LLM in instructional design. <i>IEEE Transactions on Learning Technologies, 17</i>, 1471–1485. https://doi.org/10.1109/TLT.2024.3384765</p>
+<p>Krushinskaia, K., Elen, J., &amp; Raes, A. (2024). <i>Design and development of a co-instructional designer bot using GPT-4 to support teachers in designing instruction</i>.</p>
+<aside><p>參考文獻頁不講，停在結語頁開放提問；老師問到某篇文獻時再翻過來。</p></aside>
+</section>
+
+<section class="slide refs" data-t="不講">
+<h2 style="font-size:44px;margin-bottom:26px">參考文獻（2/2）</h2>
+<p>Lakens, D. (2017). Equivalence tests: A practical primer for <i>t</i> tests, correlations, and meta-analyses. <i>Social Psychological and Personality Science, 8</i>(4), 355–362. https://doi.org/10.1177/1948550617697177</p>
+<p>Lan, Y.-J., &amp; Chen, N.-S. (2024). Teachers’ agency in the era of LLM and generative AI: Designing pedagogical AI agents. <i>Educational Technology &amp; Society, 27</i>(1), I–XVIII.</p>
+<p>Landis, J. R., &amp; Koch, G. G. (1977). The measurement of observer agreement for categorical data. <i>Biometrics, 33</i>(1), 159–174. https://doi.org/10.2307/2529310</p>
+<p><b>Li, H., Fang, Y., Zhang, S., Lee, S. M., Wang, Y., Trexler, M., &amp; Botelho, A. F. (2025). ARCHED: A human-centered framework for transparent, responsible, and collaborative AI-assisted instructional design. <i>Proceedings of Machine Learning Research, 273</i>, 1–11. https://arxiv.org/abs/2503.08931</b></p>
+<p>McHugh, M. L. (2012). Interrater reliability: The kappa statistic. <i>Biochemia Medica, 22</i>(3), 276–282.</p>
+<p>Panickssery, A., Bowman, S. R., &amp; Feng, S. (2024). <i>LLM evaluators recognize and favor their own generations</i> (arXiv:2404.13076). arXiv. https://arxiv.org/abs/2404.13076</p>
+<p>Park, S., Hong, S., Lim, E., &amp; Lim, C. (2024). Analysis of the state of instructional research using AI and exploration key lesson design stages through a systematic literature review. <i>Korean Association for Educational Information and Media, 30</i>, 1135–1158. https://doi.org/10.15833/KAFEIAM.30.4.1135</p>
+<p>Parsons, B., &amp; Curry, J. H. (2024). Can ChatGPT pass graduate-level instructional design assignments? Potential implications of artificial intelligence in education and a call to action. <i>TechTrends, 68</i>(1), 67–78. https://doi.org/10.1007/s11528-023-00912-3</p>
+<p>Sridhar, P., Doyle, A., Agarwal, A., Bogart, C., Savelka, J., &amp; Sakr, M. (2023). <i>Harnessing LLMs in curricular design: Using GPT-4 to support authoring of learning objectives</i> [Preprint].</p>
+<aside><p>粗體為本次報告的論文。</p></aside>
+</section>
+
+</div></div>
+<div id="notes" aria-live="polite"><div class="t"><span id="nt"></span><span>N 關閉講稿</span></div><div class="n" id="nn"></div></div>
+<div><div id="prog"><i></i></div>
+<div id="bar">
+<button id="bp" aria-label="上一頁">← 上一頁</button>
+<span class="ct" id="ct">1 / 22</span>
+<button id="bn" aria-label="下一頁">下一頁 →</button>
+<span class="sp"></span>
+<button id="bt" aria-pressed="false">講稿 N</button>
+<button id="bs">整份講稿 S</button>
+<button id="bf">全螢幕 F</button>
+</div></div>
+</div>
+
+<div id="script"><div class="in">
+<div class="close"><button id="sc">回到簡報（S）</button></div>
+<h1>ARCHED 論文報告講稿</h1>
+<p class="meta">報告人：游明澤｜全長約 20 分鐘，22 頁｜粗體＝加重語氣，「→」＝換頁過場句｜可列印</p>
+<table>
+<tr><th>段落</th><th>頁碼</th><th class="num">時間</th></tr>
+<tr><td>一、為什麼做</td><td>1–5</td><td class="num">約 4 分鐘</td></tr>
+<tr><td>二、前人做了什麼</td><td>6–7</td><td class="num">約 2 分鐘</td></tr>
+<tr><td>三、怎麼做</td><td>8–11</td><td class="num">約 4 分鐘</td></tr>
+<tr><td>四、發現什麼</td><td>12–16</td><td class="num">約 5 分鐘</td></tr>
+<tr><td>五、做得好嗎</td><td>17–19</td><td class="num">約 4 分鐘</td></tr>
+<tr><td>結語</td><td>20–22</td><td class="num">約 1 分鐘</td></tr>
+</table>
+<p class="meta">時間不夠時，優先縮短第 6、10、15 頁；第 13、18 頁是評判重點，不要砍。</p>
+<div id="sl"></div>
+<section class="qa"><h2>附錄：Q&amp;A 預備</h2>
+<p><b>Q1：Kappa 跟正確率差在哪？</b><br>正確率只看判對的比例；Kappa 會扣掉靠運氣猜對的機率。加權 Kappa 再依差幾層給部分分數，所以 0.834 跟 75% 的正確率可以同時成立。</p>
+<p><b>Q2：為什麼用線性加權，不用二次加權？</b><br>論文沒有說明理由。二次加權對差一層更寬容，κ 通常更高；線性加權相對保守。兩種都可以，但應說明選擇理由。</p>
+<p><b>Q3：TOST 是什麼？</b><br>等效性檢定。先設定「差多少以內算一樣」，例如 ±0.3 分，再檢定差異是否落在範圍內，才能主動證明「相當」，而不只是「沒有顯著差異」。</p>
+<p><b>Q4：Bloom 修訂版還有知識向度，這篇有處理嗎？</b><br>沒有。修訂版是「認知歷程 × 知識向度」的二維表（Anderson &amp; Krathwohl, 2001），這篇只用了認知歷程一維，可當未來研究的延伸。</p>
+<p><b>Q5：你怎麼看「生成與評估分離」？</b><br>想法很好，但兩者都用 GPT-4o 系列，獨立性有限。改用不同廠牌的模型或由人類評估，分離才更有意義。</p>
+<p><b>Q6：如果在台灣做這個研究，你會怎麼設計？</b><br>請國中老師用改寫過的工具撰寫 108 課綱教案的學習目標，分兩組比較「一鍵生成」和「分階段協作」，測量備課時間與教師主體感，並請三位以上專家盲評目標品質、計算評分者間信度。</p>
+<p><b>Q7：你自己會用這個工具嗎？</b><br>會，但只用來產生初稿與檢查 Bloom 層次分布；最後的目標仍由我依學生情況決定，這也正是論文主張的「老師握方向盤」。</p>
+</section>
+</div></div>
+
+<script>
+{
+const slides=[...document.querySelectorAll('.slide')];
+const N=slides.length;
+const app=document.getElementById('app'),stage=document.getElementById('stage'),view=document.getElementById('view');
+const ct=document.getElementById('ct'),prog=document.querySelector('#prog i');
+const nt=document.getElementById('nt'),nn=document.getElementById('nn');
+const bt=document.getElementById('bt'),script=document.getElementById('script');
+let cur=0;
+
+// confusion matrix
+const lv=['記憶','理解','應用','分析','評鑑','創造'];
+const M=[[95,5,0,0,0,0],[50,45,5,0,0,0],[0,0,50,30,10,10],[0,0,10,80,10,0],[0,0,20,0,80,0],[0,0,0,0,0,100]];
+const weak=new Set(['1-1','2-2']);
+const shade=v=>`color-mix(in srgb,#1D2BD8 ${Math.max(v,4)}%,#FBFBF8)`;
+document.getElementById('cm').innerHTML='<p class="h"></p>'+lv.map(l=>`<p class="h">${l}</p>`).join('')+M.map((r,i)=>`<p class="rl">${lv[i]}</p>`+r.map((v,j)=>`<p class="${i===j?(weak.has(i+'-'+j)?'x':'d'):''}" style="background:${shade(v)};color:${v>=50&&!weak.has(i+'-'+j)?'#fff':'#14110F'};${i===j?'font-weight:700':''}">${v?v+'%':'·'}</p>`).join('')).join('');
+
+// page numbers
+slides.forEach((s,i)=>{if(i>0&&!s.classList.contains('blue')){const p=document.createElement('p');p.className='pg';p.textContent=(i+1)+' / '+N;s.appendChild(p)}});
+
+const title=s=>(s.querySelector('h2,h1')?.textContent||'').trim();
+
+// script view
+document.getElementById('sl').innerHTML=slides.map((s,i)=>`<section><h2>第 ${i+1} 頁｜${title(s)}</h2><p class="tm">${s.dataset.t||''}</p>${s.querySelector('aside')?.innerHTML||''}<button class="go" data-i="${i}">跳到這頁</button></section>`).join('');
+
+function fit(){const w=view.clientWidth,h=view.clientHeight,k=Math.min(w/1920,h/1080);stage.style.transform=`translate(${-960*k}px,${-540*k}px) scale(${k})`}
+const ro=new ResizeObserver(fit);ro.observe(view);
+
+function go(i,push=true){
+  cur=Math.max(0,Math.min(N-1,i));
+  slides.forEach((s,k)=>s.classList.toggle('on',k===cur));
+  ct.textContent=(cur+1)+' / '+N;
+  prog.style.width=((cur+1)/N*100)+'%';
+  const s=slides[cur];
+  nt.textContent=`第 ${cur+1} 頁｜${title(s)}｜${s.dataset.t||''}`;
+  nn.innerHTML=s.querySelector('aside')?.innerHTML||'';
+  document.getElementById('notes').scrollTop=0;
+  if(push){try{history.replaceState(null,'','#slide-'+(cur+1))}catch(e){}}
+}
+function toggleNotes(){const on=!app.classList.contains('withnotes');app.classList.toggle('withnotes',on);bt.setAttribute('aria-pressed',on);try{localStorage.setItem('arched-notes',on?'1':'0')}catch(e){}requestAnimationFrame(fit)}
+function toggleScript(){script.classList.toggle('on')}
+function full(){const d=document;try{if(!d.fullscreenElement)d.documentElement.requestFullscreen().catch(()=>{});else d.exitFullscreen()}catch(e){}}
+
+document.getElementById('bp').onclick=()=>go(cur-1);
+document.getElementById('bn').onclick=()=>go(cur+1);
+bt.onclick=toggleNotes;
+document.getElementById('bs').onclick=toggleScript;
+document.getElementById('sc').onclick=toggleScript;
+document.getElementById('bf').onclick=full;
+view.addEventListener('click',e=>{const r=view.getBoundingClientRect();go(e.clientX-r.left<r.width*0.3?cur-1:cur+1)});
+document.getElementById('sl').addEventListener('click',e=>{const b=e.target.closest('.go');if(b){script.classList.remove('on');go(+b.dataset.i)}});
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  const k=e.key;
+  if(script.classList.contains('on')){if(k==='s'||k==='S'||k==='Escape')toggleScript();return}
+  if(['ArrowRight','PageDown',' ','Enter'].includes(k)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(k)){e.preventDefault();go(cur-1)}
+  else if(k==='Home')go(0);else if(k==='End')go(N-1);
+  else if(k==='n'||k==='N')toggleNotes();
+  else if(k==='s'||k==='S')toggleScript();
+  else if(k==='f'||k==='F')full();
+});
+window.addEventListener('hashchange',()=>{const m=location.hash.match(/^#slide-(\d+)$/);if(m)go(+m[1]-1,false)});
+
+let start=0;const m=location.hash.match(/^#slide-(\d+)$/);if(m)start=+m[1]-1;
+try{if(localStorage.getItem('arched-notes')==='1'){app.classList.add('withnotes');bt.setAttribute('aria-pressed','true')}}catch(e){}
+go(start,false);fit();
+}
+</script>
+</body>
+</html>
