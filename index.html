@@ -175,11 +175,11 @@ body.pv #ctl{position:static;opacity:1;transform:none}
 <h2>問題意識：現行 AI 輔助教學設計的三項問題</h2>
 <div class="row">
 <div class="card rise"><p class="big" style="font-size:48px;color:var(--blue);margin-bottom:10px">①</p><h3>黑箱不透明</h3><p>老師看不到 AI 的推理過程，無法確認內容是否符合教學理論框架。</p><p style="margin-top:14px;font-size:24px">Sridhar et al.（2023）</p></div>
-<div class="card rise" style="--i:1"><p class="big" style="font-size:48px;color:var(--blue);margin-bottom:10px">②</p><h3>邊緣化教師專業</h3><p>追求「全自動」，把教師從設計者變成審稿者，可能降低設計品質。</p><p style="margin-top:14px;font-size:24px">Lan &amp; Chen（2024）</p></div>
+<div class="card rise" style="--i:1"><p class="big" style="font-size:48px;color:var(--blue);margin-bottom:10px">②</p><h3>邊緣化教師專業</h3><p>追求「全自動」，把教師從設計者變成審稿者，可能降低設計品質。</p><p style="margin-top:14px;font-size:24px">整理自 Li et al.（2025）</p></div>
 <div class="card rise" style="--i:2"><p class="big" style="font-size:48px;color:var(--blue);margin-bottom:10px">③</p><h3>評量單一化</h3><p>AI 生成的評量偏向傳統題型，限制多元、創新的學習經驗。</p><p style="margin-top:14px;font-size:24px">Cheng et al.（2024）</p></div>
 </div>
 <p class="key">核心問題：AI 如何增強而非取代教師的教學設計專業。</p>
-<aside><p>第一，<b>黑箱不透明</b>。老師看不到 AI 的推理過程，就無法確認內容是否符合教學理論，這是 Sridhar 等人提出的。</p><p>第二，<b>邊緣化教師專業</b>。工具追求全自動，老師就從設計者變成只能事後改稿的審稿者，可能降低設計品質。（補充：原文此處未直接引用文獻；投影片上的 Lan 和 Chen 出自原文文獻探討，他們指出現行框架未能處理人類專業與 AI 能力之間的互動。）</p><p>第三，<b>評量單一化</b>。Cheng 等人發現 AI 生成的評量偏向選擇題這類傳統題型，限制了多元的學習經驗。</p><p>綜合而言，作者關注的是 AI 如何<b>增強</b>而非<b>取代</b>教師的教學設計專業。</p><p>→ 據此，作者提出三個研究問題。</p></aside>
+<aside><p>第一，<b>黑箱不透明</b>。老師看不到 AI 的推理過程，就無法確認內容是否符合教學理論，這是 Sridhar 等人提出的。</p><p>第二，<b>邊緣化教師專業</b>。工具追求全自動，老師就從設計者變成只能事後改稿的審稿者，可能降低設計品質。（補充：原文此處未引用特定文獻，為作者的歸納。）</p><p>第三，<b>評量單一化</b>。Cheng 等人發現 AI 生成的評量偏向選擇題這類傳統題型，限制了多元的學習經驗。</p><p>綜合而言，作者關注的是 AI 如何<b>增強</b>而非<b>取代</b>教師的教學設計專業。</p><p>→ 據此，作者提出三個研究問題。</p></aside>
 </section>
 
 <section class="slide" data-t="1 分鐘">
@@ -511,7 +511,7 @@ body.pv #ctl{position:static;opacity:1;transform:none}
 <div class="card r"><h3 style="font-size:30px">① 指標偏寬鬆</h3><p style="font-size:25px">差一層仍給 0.8 分，κ 容易偏高；理解只有 45% 判對。</p></div>
 <div class="card r"><h3 style="font-size:30px">② 無顯著差異不等於相當</h3><p style="font-size:25px">每組 30 個、1 位評分者；應做等效性檢定，如 TOST（Lakens, 2017）。</p></div>
 <div class="card r"><h3 style="font-size:30px">③ 依賴單一專家判定</h3><p style="font-size:25px">分類與評分都依賴一位專家，沒有評分者間信度。</p></div>
-<div class="card r"><h3 style="font-size:30px">④ 人類對照組不明</h3><p style="font-size:25px">30 個人類撰寫的目標由誰寫、從哪來，論文沒有交代。</p></div>
+<div class="card r"><h3 style="font-size:30px">④ 人類對照組不明</h3><p style="font-size:25px">僅稱「有經驗的教育者」，未說明人數、來源與撰寫條件。</p></div>
 <div class="card r"><h3 style="font-size:30px">⑤ 分離的獨立性有限</h3><p style="font-size:25px">LOGS 與 OAE 都用 GPT-4o 系列；LLM 評估者可能偏好同源輸出（Panickssery et al., 2024）。</p></div>
 <div class="card r"><h3 style="font-size:30px">⑥ 貢獻宣稱前後不一致</h3><p style="font-size:25px">引言稱有評量多元化的「具體證據」，討論卻承認 RQ3 未評估。</p></div>
 <div class="card r"><h3 style="font-size:30px">⑦ 樣本與領域窄</h3><p style="font-size:25px">分類只測資工；先導回饋僅 2 位專家。</p></div>
@@ -555,7 +555,9 @@ body.pv #ctl{position:static;opacity:1;transform:none}
 <p>Cheng, Z., Xu, J., &amp; Jin, H. (2024). TreeQuestion: Assessing conceptual learning outcomes with LLM-generated multiple-choice questions. <i>Proceedings of the ACM on Human-Computer Interaction, 8</i>(CSCW2), Article 431. https://doi.org/10.1145/3686970</p>
 <p>Choi, G. W., Kim, S. H., Lee, D., &amp; Moon, J. (2024). Utilizing generative AI for instructional design: Exploring strengths, weaknesses, opportunities, and threats. <i>TechTrends, 68</i>(4), 832–844. https://doi.org/10.1007/s11528-024-00967-w</p>
 <p>Dickey, E., &amp; Bejarano, A. (2024). <i>GAIDE: A framework for using generative AI to assist in course content development</i> [Preprint].</p>
+<p>Doran, G. T. (1981). There’s a S.M.A.R.T. way to write management’s goals and objectives. <i>Management Review, 70</i>(11), 35–36.</p>
 <p>Hatmanto, E. D., Pasandalan, S. N. B., Rahmawati, F., &amp; Sorohiti, M. (2024). Empowering creative education: Applying ChatGPT for enhancing student engagement in senior teacher-driven instructional design in the Philippines. <i>E3S Web of Conferences, 570</i>, 03007. https://doi.org/10.1051/e3sconf/202457003007</p>
+<p>Heinich, R. (1996). <i>Instructional media and technologies for learning</i>. Merrill.</p>
 <p>Hu, B., Zheng, L., Zhu, J., Ding, L., Wang, Y., &amp; Gu, X. (2024). Teaching plan generation and evaluation with GPT-4: Unleashing the potential of LLM in instructional design. <i>IEEE Transactions on Learning Technologies, 17</i>, 1471–1485. https://doi.org/10.1109/TLT.2024.3384765</p>
 <p>Krushinskaia, K., Elen, J., &amp; Raes, A. (2024). <i>Design and development of a co-instructional designer bot using GPT-4 to support teachers in designing instruction</i>.</p>
 <aside><p>參考文獻頁不講，報告結束後停在結論頁；若被問及特定文獻再翻至此頁。</p></aside>
@@ -564,7 +566,6 @@ body.pv #ctl{position:static;opacity:1;transform:none}
 <section class="slide refs" data-t="不講">
 <h2 style="font-size:44px;margin-bottom:26px">參考文獻（2/2）</h2>
 <p>Lakens, D. (2017). Equivalence tests: A practical primer for <i>t</i> tests, correlations, and meta-analyses. <i>Social Psychological and Personality Science, 8</i>(4), 355–362. https://doi.org/10.1177/1948550617697177</p>
-<p>Lan, Y.-J., &amp; Chen, N.-S. (2024). Teachers’ agency in the era of LLM and generative AI: Designing pedagogical AI agents. <i>Educational Technology &amp; Society, 27</i>(1), I–XVIII.</p>
 <p>Landis, J. R., &amp; Koch, G. G. (1977). The measurement of observer agreement for categorical data. <i>Biometrics, 33</i>(1), 159–174. https://doi.org/10.2307/2529310</p>
 <p><b>Li, H., Fang, Y., Zhang, S., Lee, S. M., Wang, Y., Trexler, M., &amp; Botelho, A. F. (2025). ARCHED: A human-centered framework for transparent, responsible, and collaborative AI-assisted instructional design. <i>Proceedings of Machine Learning Research, 273</i>, 1–11. https://arxiv.org/abs/2503.08931</b></p>
 <p>McHugh, M. L. (2012). Interrater reliability: The kappa statistic. <i>Biochemia Medica, 22</i>(3), 276–282.</p>
