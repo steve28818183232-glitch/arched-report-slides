@@ -79,6 +79,10 @@ th{color:var(--body);font-weight:700;border-bottom:2px solid var(--ink)}
 #notes .n{font-size:clamp(16px,1.6vw,20px);line-height:1.75;max-width:1100px}
 #notes .n p{margin:0 0 .6em}
 #notes .n b{color:var(--blue)}
+body.pv #notes{max-height:58vh}
+body.pv #notes .t{font-size:16px;color:var(--ink)}
+body.pv #notes .n{font-size:clamp(18px,2vw,26px)}
+body.pv #tmr{cursor:pointer;font-variant-numeric:tabular-nums;font-weight:700;color:var(--blue)}
 /* bar */
 #bar{display:flex;align-items:center;gap:8px;padding:8px max(2vw,12px);background:var(--chrome);color:#d7d8e2;font-size:14px;flex-wrap:wrap}
 #bar button{font:inherit;color:#fff;background:#2c2f42;border:1px solid #3d4157;border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer}
@@ -422,13 +426,14 @@ th{color:var(--body);font-weight:700;border-bottom:2px solid var(--ink)}
 </section>
 
 </div></div>
-<div id="notes" aria-live="polite"><div class="t"><span id="nt"></span><span>N 關閉講稿</span></div><div class="n" id="nn"></div></div>
+<div id="notes" aria-live="polite"><div class="t"><span id="nt"></span><span id="tmr">N 關閉講稿</span></div><div class="n" id="nn"></div></div>
 <div><div id="prog"><i></i></div>
 <div id="bar">
 <button id="bp" aria-label="上一頁">← 上一頁</button>
 <span class="ct" id="ct">1 / 22</span>
 <button id="bn" aria-label="下一頁">下一頁 →</button>
 <span class="sp"></span>
+<button id="bp2" title="另開講稿視窗，觀眾看不到">演講者模式 P</button>
 <button id="bt" aria-pressed="false">講稿 N</button>
 <button id="bs">整份講稿 S</button>
 <button id="bf">全螢幕 F</button>
@@ -471,6 +476,10 @@ const ct=document.getElementById('ct'),prog=document.querySelector('#prog i');
 const nt=document.getElementById('nt'),nn=document.getElementById('nn');
 const bt=document.getElementById('bt'),script=document.getElementById('script');
 let cur=0;
+const isP=/^#presenter/.test(location.hash);
+let peer=null,t0=Date.now();
+function send(i){try{const w=isP?window.opener:peer;if(w&&!w.closed)w.postMessage({arched:i},'*')}catch(e){}}
+window.addEventListener('message',e=>{const d=e.data;if(!d)return;if(typeof d.arched==='number')go(d.arched,true,false);else if(d.archedHello&&!isP){peer=e.source;send(cur)}});
 
 // confusion matrix
 const lv=['記憶','理解','應用','分析','評鑑','創造'];
@@ -490,24 +499,27 @@ document.getElementById('sl').innerHTML=slides.map((s,i)=>`<section><h2>第 ${i+
 function fit(){const w=view.clientWidth,h=view.clientHeight,k=Math.min(w/1920,h/1080);stage.style.transform=`translate(${-960*k}px,${-540*k}px) scale(${k})`}
 const ro=new ResizeObserver(fit);ro.observe(view);
 
-function go(i,push=true){
+function go(i,push=true,sync=true){
   cur=Math.max(0,Math.min(N-1,i));
   slides.forEach((s,k)=>s.classList.toggle('on',k===cur));
   ct.textContent=(cur+1)+' / '+N;
   prog.style.width=((cur+1)/N*100)+'%';
   const s=slides[cur];
-  nt.textContent=`第 ${cur+1} 頁｜${title(s)}｜${s.dataset.t||''}`;
+  nt.textContent=(isP?'演講者畫面（觀眾看不到）｜':'')+`第 ${cur+1} 頁｜${title(s)}｜${s.dataset.t||''}`+(isP?(cur<N-1?'｜下一頁：'+title(slides[cur+1]):'｜最後一頁'):'');
   nn.innerHTML=s.querySelector('aside')?.innerHTML||'';
   document.getElementById('notes').scrollTop=0;
-  if(push){try{history.replaceState(null,'','#slide-'+(cur+1))}catch(e){}}
+  if(push){try{history.replaceState(null,'',(isP?'#presenter-':'#slide-')+(cur+1))}catch(e){}}
+  if(sync)send(cur);
 }
-function toggleNotes(){const on=!app.classList.contains('withnotes');app.classList.toggle('withnotes',on);bt.setAttribute('aria-pressed',on);try{localStorage.setItem('arched-notes',on?'1':'0')}catch(e){}requestAnimationFrame(fit)}
+function toggleNotes(){const on=!app.classList.contains('withnotes');app.classList.toggle('withnotes',on);bt.setAttribute('aria-pressed',on);if(!isP)try{localStorage.setItem('arched-notes',on?'1':'0')}catch(e){}requestAnimationFrame(fit)}
+function presenter(){if(isP)return;peer=window.open(location.href.split('#')[0]+'#presenter-'+(cur+1),'arched-presenter','width=1280,height=860');if(app.classList.contains('withnotes'))toggleNotes()}
 function toggleScript(){script.classList.toggle('on')}
 function full(){const d=document;try{if(!d.fullscreenElement)d.documentElement.requestFullscreen().catch(()=>{});else d.exitFullscreen()}catch(e){}}
 
 document.getElementById('bp').onclick=()=>go(cur-1);
 document.getElementById('bn').onclick=()=>go(cur+1);
 bt.onclick=toggleNotes;
+document.getElementById('bp2').onclick=presenter;
 document.getElementById('bs').onclick=toggleScript;
 document.getElementById('sc').onclick=toggleScript;
 document.getElementById('bf').onclick=full;
@@ -523,12 +535,14 @@ document.addEventListener('keydown',e=>{
   else if(k==='n'||k==='N')toggleNotes();
   else if(k==='s'||k==='S')toggleScript();
   else if(k==='f'||k==='F')full();
+  else if(k==='p'||k==='P')presenter();
 });
 window.addEventListener('hashchange',()=>{const m=location.hash.match(/^#slide-(\d+)$/);if(m)go(+m[1]-1,false)});
 
-let start=0;const m=location.hash.match(/^#slide-(\d+)$/);if(m)start=+m[1]-1;
+let start=0;const m=location.hash.match(/^#(?:slide|presenter)-(\d+)$/);if(m)start=+m[1]-1;
 try{if(localStorage.getItem('arched-notes')==='1'){app.classList.add('withnotes');bt.setAttribute('aria-pressed','true')}}catch(e){}
-go(start,false);fit();
+if(isP){document.body.classList.add('pv');app.classList.add('withnotes');bt.setAttribute('aria-pressed','true');document.title='【演講者】'+document.title;document.getElementById('bp2').hidden=true;const tm=document.getElementById('tmr');const tick=()=>{const s=Math.floor((Date.now()-t0)/1000);tm.textContent='已講 '+String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')+'（點此歸零）'};tick();setInterval(tick,1000);tm.onclick=()=>{t0=Date.now();tick()};try{window.opener&&window.opener.postMessage({archedHello:1},'*')}catch(e){}}
+go(start,false,false);fit();
 }
 </script>
 </body>
